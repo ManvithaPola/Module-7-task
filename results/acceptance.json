@@ -1,0 +1,284 @@
+{
+  "generated_at": "2026-12-10T17:27:56.254706+00:00",
+  "model": "gemini-embedding-001",
+  "dim": 768,
+  "checks": [
+    {
+      "check": "dataset has 38 valid, unique documents",
+      "criterion": "data",
+      "status": "PASS",
+      "evidence": {
+        "documents": 38
+      }
+    },
+    {
+      "check": "vector index queryable, correct dimensions/similarity/filter fields",
+      "criterion": "index",
+      "status": "PASS",
+      "evidence": {
+        "name": "vector_index",
+        "queryable": true,
+        "numDimensions": 768,
+        "similarity": "cosine",
+        "filter_fields": [
+          "country",
+          "department",
+          "document_type",
+          "tenant_id"
+        ]
+      }
+    },
+    {
+      "check": "re-running the load on the real collection: 38 documents, zero embedding calls",
+      "criterion": "AC3",
+      "status": "PASS",
+      "evidence": {
+        "run_1": {
+          "source_documents": 38,
+          "inserted": 0,
+          "updated_embedding": 0,
+          "updated_metadata": 0,
+          "unchanged": 38,
+          "embedding_requests": 0,
+          "texts_embedded": 0,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        },
+        "run_2": {
+          "source_documents": 38,
+          "inserted": 0,
+          "updated_embedding": 0,
+          "updated_metadata": 0,
+          "unchanged": 38,
+          "embedding_requests": 0,
+          "texts_embedded": 0,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        }
+      }
+    },
+    {
+      "check": "isolated collection: first load, reload, changed-text and metadata-only change",
+      "criterion": "AC3",
+      "status": "PASS",
+      "evidence": {
+        "first_load": {
+          "source_documents": 38,
+          "inserted": 38,
+          "updated_embedding": 0,
+          "updated_metadata": 0,
+          "unchanged": 0,
+          "embedding_requests": 1,
+          "texts_embedded": 38,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        },
+        "second_load": {
+          "source_documents": 38,
+          "inserted": 0,
+          "updated_embedding": 0,
+          "updated_metadata": 0,
+          "unchanged": 38,
+          "embedding_requests": 0,
+          "texts_embedded": 0,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        },
+        "one_text_changed": {
+          "source_documents": 38,
+          "inserted": 0,
+          "updated_embedding": 1,
+          "updated_metadata": 0,
+          "unchanged": 37,
+          "embedding_requests": 1,
+          "texts_embedded": 1,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        },
+        "metadata_only_changed": {
+          "source_documents": 38,
+          "inserted": 0,
+          "updated_embedding": 0,
+          "updated_metadata": 1,
+          "unchanged": 37,
+          "embedding_requests": 0,
+          "texts_embedded": 0,
+          "documents_in_collection": 38,
+          "orphans_in_collection": 0,
+          "model": "gemini-embedding-001",
+          "dim": 768
+        }
+      }
+    },
+    {
+      "check": "'How do I take vacation?' returns the leave policies in the top 3",
+      "criterion": "AC1",
+      "status": "PASS",
+      "evidence": {
+        "criterion": ">=2 of top-3 for company_A in {HR001,HR002,HR003}; HR007 and HR010 in top-3 for company_B",
+        "company_A_top3": [
+          "HR003",
+          "HR001",
+          "HR004"
+        ],
+        "company_B_top3": [
+          "HR007",
+          "HR010",
+          "FIN006"
+        ]
+      }
+    },
+    {
+      "check": "company_A and company_B never see each other's documents; body tenant_id rejected (422)",
+      "criterion": "AC2",
+      "status": "PASS",
+      "evidence": {
+        "requests": 38,
+        "queries_per_tenant": 15,
+        "cross_tenant_results": [],
+        "body_tenant_override_status_expected": 422
+      }
+    },
+    {
+      "check": "department, country and combined filters (with tenant); invalid value rejected",
+      "criterion": "filters",
+      "status": "PASS",
+      "evidence": {
+        "department=HR results": 7,
+        "country=USA results": 4,
+        "A Finance+USA": [
+          "FIN003"
+        ],
+        "B IT": [
+          "IT006",
+          "IT008"
+        ],
+        "invalid department status": 422,
+        "filter violations": []
+      }
+    },
+    {
+      "check": "wrong, missing or empty API key returns 401 (never an empty list)",
+      "criterion": "AC7",
+      "status": "PASS",
+      "evidence": {
+        "wrong key / missing / empty / wrong key + tenant in body": [
+          401,
+          401,
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "check": "API returns top 5 with document fields, score (descending) and timing",
+      "criterion": "API",
+      "status": "PASS",
+      "evidence": {
+        "default_count": 5,
+        "fields": [
+          "content",
+          "country",
+          "department",
+          "document_id",
+          "document_type",
+          "score",
+          "tenant_id",
+          "title"
+        ],
+        "timing_keys": [
+          "embed_ms",
+          "search_ms",
+          "total_ms"
+        ],
+        "k3_count": 3,
+        "exact_mode": "exact"
+      }
+    },
+    {
+      "check": "Recall@5 on 16 pre-labelled questions",
+      "criterion": "AC4",
+      "status": "PASS",
+      "evidence": {
+        "mean_recall_at_5": 0.9792,
+        "by_tenant": {
+          "company_A": {
+            "questions": 10,
+            "mean_recall_at_5": 0.9667
+          },
+          "company_B": {
+            "questions": 6,
+            "mean_recall_at_5": 1.0
+          }
+        },
+        "labels_unchanged_since_freeze": true
+      }
+    },
+    {
+      "check": "p50/p95 latency, embedding vs database",
+      "criterion": "AC5",
+      "status": "PASS",
+      "evidence": {
+        "embedding_ms": {
+          "p50": 412.76,
+          "p95": 512.88
+        },
+        "database_ms": {
+          "p50": 88.56,
+          "p95": 105.41
+        },
+        "end_to_end_ms": {
+          "p50": 503.62,
+          "p95": 584.29
+        }
+      }
+    },
+    {
+      "check": "ANN vs exact on the same questions",
+      "criterion": "AC6",
+      "status": "PASS",
+      "evidence": [
+        {
+          "setting": "exact",
+          "mean_overlap_at_5_vs_exact": 1.0,
+          "search_ms_p50": 55.38,
+          "search_ms_p95": 102.52
+        },
+        {
+          "setting": "ann_5",
+          "mean_overlap_at_5_vs_exact": 1.0,
+          "search_ms_p50": 62.88,
+          "search_ms_p95": 102.17
+        },
+        {
+          "setting": "ann_10",
+          "mean_overlap_at_5_vs_exact": 1.0,
+          "search_ms_p50": 46.48,
+          "search_ms_p95": 102.64
+        },
+        {
+          "setting": "ann_50",
+          "mean_overlap_at_5_vs_exact": 1.0,
+          "search_ms_p50": 28.91,
+          "search_ms_p95": 94.91
+        },
+        {
+          "setting": "ann_100",
+          "mean_overlap_at_5_vs_exact": 1.0,
+          "search_ms_p50": 31.44,
+          "search_ms_p95": 102.31
+        }
+      ]
+    }
+  ]
+}

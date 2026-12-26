@@ -1,0 +1,6 @@
+setting,numCandidates,mean_overlap_at_5_vs_exact,min_overlap_at_5,questions_with_overlap_below_1,questions_with_fewer_results_than_exact,questions_with_unstable_results,mean_human_recall_at_5,search_ms_p50,search_ms_p95,samples
+exact,-,1.0,1.0,0,0,0,0.9792,55.38,102.52,80
+ann_5,5,1.0,1.0,0,0,0,0.9792,62.88,102.17,80
+ann_10,10,1.0,1.0,0,0,0,0.9792,46.48,102.64,80
+ann_50,50,1.0,1.0,0,0,0,0.9792,28.91,94.91,80
+ann_100,100,1.0,1.0,0,0,0,0.9792,31.44,102.31,80
